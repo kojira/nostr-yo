@@ -1,0 +1,32 @@
+{
+  "site": "https://kojira.github.io/nostr-yo/",
+  "lang": "en",
+  "chrome": "Chrome/158.0.8127.107",
+  "relay": "local mock relay (this script)",
+  "nip07": "TEST MOCK (not a real extension)",
+  "startedAt": "2026-12-02T12:28:49.297Z",
+  "checks": {
+    "langFromBrowser": true,
+    "menuIconLabelled": true,
+    "tabsAreIconsWithNames": true,
+    "noSendHeading": true,
+    "replyButtonIconYo": true,
+    "searchPlaceholderShort": true,
+    "noOtherLanguageVisible": true,
+    "noHorizontalOverflow": true,
+    "tabSwitchByIcon": true,
+    "againButtonsLabelled": true,
+    "sendButtonNamesRecipient": true,
+    "signPromptShowsRecipientAndContent": true,
+    "sendOk": true,
+    "signedOnce": true,
+    "yoFormatUnchanged": true,
+    "cancelLocalized": true,
+    "mismatchRefusedLocalized": true,
+    "toggleSwitches": true,
+    "toggleRemembered": true
+  },
+  "finishedAt": "2026-12-02T12:28:57.470Z",
+  "pass": 19,
+  "total": 19
+}

@@ -1,0 +1,9 @@
+e2434 public deploy: source 011b8abe43339186f7dcb52262462a2ca9ca1f32 -> gh-pages 25db8f1 (scripts/deploy.sh, clean clone: typecheck, test 31/31, build)
+Wed Dec  2 12:29:44 UTC 2026
+index.html build=cc626a07a8bc6eba8ec303baa0e3b2ad0dab42f5bb1aace31058c172e1917bed served=cc626a07a8bc6eba8ec303baa0e3b2ad0dab42f5bb1aace31058c172e1917bed
+app.js build=8dd7c0f3027aa810c2ab6d078038e071e0345bc0ac9ee5b1fd1edb8ea4deeecc served=8dd7c0f3027aa810c2ab6d078038e071e0345bc0ac9ee5b1fd1edb8ea4deeecc
+style.css build=81936e1c95663f2dd1597927b94fdd3636a66fbe02165227c417f819f64c46d1 served=81936e1c95663f2dd1597927b94fdd3636a66fbe02165227c417f819f64c46d1
+yo.png build=25a5e904e739821e5da2eda907ae669773b63fb8f0c3242e278f8195c999ab5c served=25a5e904e739821e5da2eda907ae669773b63fb8f0c3242e278f8195c999ab5c
+.nojekyll build=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 served=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+browser (public, LNA_OFF=1, mock NIP-07/local mock relay): public-ja 19/19, public-en 19/19, 0 page exceptions
+plain public load (no mock, ja & en-US browser): lang auto-detect, EN/JA toggle + persist across reload, icon tabs with aria-labels, no console error/warning/page error
