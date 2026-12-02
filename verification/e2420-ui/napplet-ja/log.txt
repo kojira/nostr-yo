@@ -1,0 +1,46 @@
+mock relay ws://127.0.0.1:57108
+test build sha256 f8ffde75461c348d2c36958b6535aafce19c2c727464cd44273482ff8385809e (relay hints = ws://127.0.0.1:57108; NOT the production artifact)
+paja http://127.0.0.1:5460/
+PASS napplet boots in Paja sandbox iframe; signed-out state shows shell hint (no own login button) — シェルでアカウント（署名者）を接続すると使えます。
+PASS iframe sandbox is allow-scripts without allow-same-origin — allow-scripts
+PASS no window.nostr in napplet; localStorage blocked; identity+outbox injected — {"nostr":"undefined","napplet":["identity","outbox","shell"],"ls":"blocked"}
+Paja Dev signer status: dev connected · pubkey 8e6b98700280d6ea15bd0bf1f2276b574faeb2fdf0fa790076ba88f21d028627 · signing and publishing ask every time
+PASS shell identity change (None→Dev) switches the napplet into the account without reload — 自分
+npub13e4esuqzsrtw59dap0clyfmt2a86avha7ra8jqrkh2y0y8gzscns68u2uy
+PASS identity.getPublicKey returns the Dev signer pubkey — 8e6b98700280d6ea15bd0bf1f2276b574faeb2fdf0fa790076ba88f21d028627
+dev pubkey 8e6b98700280d6ea15bd0bf1f2276b574faeb2fdf0fa790076ba88f21d028627 (status: 8e6b98700280d6ea15bd…)
+Dev key after None→Dev again: same (page-lifetime key)
+PASS receive: stored Yo (kind 7 :yo:, e/p/k/emoji/t) shown in 届いた Yo via outbox.query — fd537d0194d01e6019de78f15821018eac9aaec7b3279932f6bb162065e33991
+PASS receive: sender name resolved from verified kind 0 via outbox — friend1_nap31dm
+PASS receive: live Yo pushed by relay appears at top via outbox.subscribe
+PASS receive: invalid (id/sig mismatch) event is not shown — rows=2
+follow state: フォローが見つかりません。npub を入力して送れます。
+PASS recipient candidate from npub shows the verified kind 0 name — stranger_nap31dm
+  shell confirmation (send): Sign this Nostr event? | dev-target requests a signature from the active signer.
+  shell confirmation (send-publish): Publish this Nostr event? | dev-target requests publication to the configured relays.
+PASS shell shows its own signing/publish confirmation before signing
+PASS send: UI reports success — ✓ Yo! を送りました
+PASS send: relay received kind 7 ':yo:' signed by the shell user — {"t":1796213825606,"type":"EVENT","kind":7,"id":"2b527bba467a15e3a624bcb9d802e3b353e40454f5cc3829324a1532805abe33","pubkey":"8e6b98700280d6ea15bd0bf1f2276b574faeb2fdf0fa790076ba88f21d028627","tags":[["e","adfc1b6e90a245b6e4f04dc2648718e9d8baabb2ccf8e32483e683e8dfe8a160","ws://127.0.0.1:57108","05499
+PASS send: tags = e(latest kind0 of recipient, relay hint, recipient), p, k=0, emoji yo hosted PNG, t=yo — [["e","adfc1b6e90a245b6e4f04dc2648718e9d8baabb2ccf8e32483e683e8dfe8a160","ws://127.0.0.1:57108","054999045220b1c96b29cc66df56e60320735f757520c636b90874d3b0600c11"],["p","054999045220b1c96b29cc66df56e60320735f757520c636b90874d3b0600c11","ws://127.0.0.1:57108"],["k","0"],["emoji","yo","https://kojira.github.io/nostr-yo/yo.png"],["t","yo"]]
+PASS sent history: own Yo appears in 送った Yo with recipient — 054999045220b1c96b29cc66df56e60320735f757520c636b90874d3b0600c11
+  shell confirmation (re-yo): Sign this Nostr event? | dev-target requests a signature from the active signer.
+  shell confirmation (re-yo-publish): Publish this Nostr event? | dev-target requests publication to the configured relays.
+PASS re-Yo from sent history publishes a new Yo to the same recipient — ✓ Yo! を送りました
+PASS sent history grows to 2 — rows=2
+  shell confirmation (yo-back): Sign this Nostr event? | dev-target requests a signature from the active signer.
+  shell confirmation (yo-back-publish): Publish this Nostr event? | dev-target requests publication to the configured relays.
+PASS Yo back from inbox goes to the verified author — ✓ Yo! を返しました
+PASS shell denial: napplet reports failure, history unchanged — 送れませんでした（publish denied） rows 3->3
+PASS shell sign-out (identity.changed "") clears the napplet's account state
+console errors/exceptions (all frames): 0
+
+--- paja stdout/stderr ---
+Kehto Paja
+Runtime URL: http://127.0.0.1:5460/
+Target URL: http://127.0.0.1:57110/
+Mode: external-target
+HMR: iframe-target-url
+Simulation: identity:anon relay:live:1 storage:memory upload:memory:simulator theme:dark off:storage
+Target network: live, without resource
+  Target declares `resource` as optional, but a live dev-server frame has direct network access, so Paja leaves `window.napplet.resource` out (NAP-RESOURCE).
+  Serve a self-contained index.html (inline scripts and styles, data: assets) to use `resource`, or declare it under `napplet-optional` to keep live dev-server loading without `window.napplet.resource`.

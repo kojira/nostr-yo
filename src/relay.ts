@@ -1,4 +1,5 @@
 // Minimal NIP-01 relay client over the browser's native WebSocket.
+import { t as tr } from "./i18n.js";
 import type { NostrEvent } from "./yo.js";
 
 export type RelayState = "connecting" | "open" | "closed" | "error";
@@ -51,7 +52,7 @@ export class Relay {
       if (this.ws !== ws) return; // stale socket replaced by a reconnect
       if (this.state !== "error") this.setState("closed");
       if (ev.reason) this.lastNotice = ev.reason;
-      for (const [, cb] of this.pendingOk) cb({ ok: false, message: "接続が切れました（OK未受信）" });
+      for (const [, cb] of this.pendingOk) cb({ ok: false, message: tr("relayMsg.lost") });
       this.pendingOk.clear();
       this.flushOpenWaiters(false);
       this.ws = null;
@@ -69,7 +70,7 @@ export class Relay {
     if (!dead) return;
     const old = this.ws;
     this.ws = null;
-    for (const [, cb] of this.pendingOk) cb({ ok: false, message: "接続が切れました（OK未受信）" });
+    for (const [, cb] of this.pendingOk) cb({ ok: false, message: tr("relayMsg.lost") });
     this.pendingOk.clear();
     this.flushOpenWaiters(false);
     if (old) { try { old.close(); } catch { /* ignore */ } }
@@ -148,11 +149,11 @@ export class Relay {
 
   async publish(ev: NostrEvent, timeoutMs = 25000): Promise<PublishResult> {
     const opened = await this.waitOpen(Math.min(timeoutMs, 10000));
-    if (!opened) return { ok: false, message: "接続できませんでした" };
+    if (!opened) return { ok: false, message: tr("relayMsg.connectFail") };
     return new Promise((resolve) => {
       const t = setTimeout(() => {
         this.pendingOk.delete(ev.id);
-        resolve({ ok: false, message: `タイムアウト: ${timeoutMs / 1000}秒以内にOK応答なし（relay側で保存された可能性はあります）` });
+        resolve({ ok: false, message: tr("relayMsg.okTimeout", { s: timeoutMs / 1000 }) });
       }, timeoutMs);
       this.pendingOk.set(ev.id, (r) => {
         clearTimeout(t);
@@ -161,7 +162,7 @@ export class Relay {
       if (!this.sendRaw(["EVENT", ev])) {
         clearTimeout(t);
         this.pendingOk.delete(ev.id);
-        resolve({ ok: false, message: "送信できませんでした（未接続）" });
+        resolve({ ok: false, message: tr("relayMsg.notConnected") });
       }
     });
   }
@@ -175,7 +176,7 @@ export class Relay {
   /** One-shot REQ: collect events until EOSE/CLOSED or timeout. */
   async query(filter: unknown, timeoutMs = 8000, maxEvents = 50): Promise<{ events: unknown[]; status: "eose" | "closed" | "timeout" | "unreachable"; message: string }> {
     const opened = await this.waitOpen(Math.min(timeoutMs, 8000));
-    if (!opened) return { events: [], status: "unreachable", message: "接続できませんでした" };
+    if (!opened) return { events: [], status: "unreachable", message: tr("relayMsg.connectFail") };
     const subId = "q" + Math.random().toString(36).slice(2, 10);
     const events: unknown[] = [];
     return new Promise((resolve) => {
@@ -184,7 +185,7 @@ export class Relay {
         this.unsubscribe(subId);
         resolve({ events, status, message });
       };
-      const t = setTimeout(() => finish("timeout", `${timeoutMs / 1000}秒以内に EOSE なし`), timeoutMs);
+      const t = setTimeout(() => finish("timeout", tr("relayMsg.eoseTimeout", { s: timeoutMs / 1000 })), timeoutMs);
       this.subscribe(subId, filter, (e) => { if (events.length < maxEvents) events.push(e); }, () => finish("eose"), (m) => finish("closed", m));
     });
   }

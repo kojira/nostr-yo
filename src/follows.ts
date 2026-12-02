@@ -2,6 +2,7 @@
 // All Nostr data is untrusted: only verified events are used, and only a few
 // string fields are extracted, sanitized and length-capped. Nothing here is
 // ever interpreted as HTML or as instructions.
+import { t } from "./i18n.js";
 import { isHex64, toNpub, verifyEventSignature, type NostrEvent } from "./yo.js";
 
 export const MAX_FOLLOWS = 5000;
@@ -142,7 +143,7 @@ export function searchFollows(query: string, follows: string[], profiles: Map<st
     scored.push([score, idx, {
       pubkey: pk,
       npub,
-      label: p ? (p.displayName || p.name || "(名前なし)") : "(プロフィールなし)",
+      label: p ? (p.displayName || p.name || t("noNameParen")) : t("noProfile"),
       name: p?.name ?? "",
       nip05: p?.nip05 ?? "",
       picture: p?.picture ?? "",

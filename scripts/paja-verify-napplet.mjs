@@ -119,7 +119,7 @@ for (let i = 0; i < 100; i++) { try { if ((await fetch(PAJA)).ok) break; } catch
 L("paja", PAJA);
 
 // ---------------------------------------------------------------- chrome / CDP
-const chrome = spawn(CHROME, [`--remote-debugging-port=${cdpPort}`, "--headless=new", `--user-data-dir=${out}/.chrome-profile-${cdpPort}`, "--no-first-run", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+const chrome = spawn(CHROME, [`--remote-debugging-port=${cdpPort}`, "--headless=new", `--user-data-dir=${out}/.chrome-profile-${cdpPort}`, "--no-first-run", "--window-size=1280,900", `--lang=${process.env.YO_LANG ?? "ja"}`, `--accept-lang=${process.env.YO_LANG === "en" ? "en-US,en" : "ja-JP,ja"}`, "about:blank"], { stdio: "ignore" });
 for (let i = 0; i < 50; i++) { try { await (await fetch(`http://127.0.0.1:${cdpPort}/json/version`)).json(); break; } catch { await sleep(200); } }
 const tgt = await (await fetch(`http://127.0.0.1:${cdpPort}/json/new?about:blank`, { method: "PUT" })).json();
 const ws = new WebSocket(tgt.webSocketDebuggerUrl);
@@ -188,7 +188,7 @@ const approve = async (label) => {
 
 // 1) Signed out (Paja starts with signer None)
 const booted = await waitApp(`document.getElementById('auth') && !document.getElementById('auth').hidden && document.getElementById('auth-note').textContent`, 25000);
-check("napplet boots in Paja sandbox iframe; signed-out state shows shell hint (no own login button)", booted && /シェル/.test(booted) && !(await evalApp(`!!document.getElementById('login')`)), String(booted));
+check("napplet boots in Paja sandbox iframe; signed-out state shows shell hint (no own login button)", booted && /シェル|shell/.test(booted) && !(await evalApp(`!!document.getElementById('login')`)), String(booted));
 const sandbox = await evalTop(`[...document.querySelectorAll('iframe')].map(f => f.getAttribute('sandbox')).join(' | ')`);
 check("iframe sandbox is allow-scripts without allow-same-origin", /allow-scripts/.test(sandbox ?? "") && !/allow-same-origin/.test(sandbox ?? ""), sandbox);
 const globals = await evalApp(`JSON.stringify({ nostr: typeof window.nostr, napplet: Object.keys(window.napplet||{}).sort(), ls: (() => { try { localStorage.length; return 'accessible'; } catch (e) { return 'blocked'; } })() })`);
@@ -199,7 +199,7 @@ await shot("1-signed-out");
 await evalTop(`document.getElementById('signer-dev')?.click()`);
 const devPk = await waitTop(`(() => { const t = document.getElementById('signer-status')?.textContent || ''; const m = t.match(/[0-9a-f]{64}/); return m ? m[0] : (/npub1[0-9a-z]+/.exec(t)?.[0] || ''); })()`, 10000);
 L("Paja Dev signer status:", String(await evalTop(`document.getElementById('signer-status')?.textContent`)).slice(0, 200));
-const shown = await waitApp(`!document.getElementById('inbox-card').hidden && !document.getElementById('sendbox').hidden && document.querySelector('#account .acc-name')?.title`, 15000);
+const shown = await waitApp(`!document.getElementById('inbox-card').hidden && !document.getElementById('sendbox').hidden && document.getElementById('account')?.title`, 15000);
 check("shell identity change (None→Dev) switches the napplet into the account without reload", !!shown, String(shown));
 let ME = "";
 { const npub = String(shown ?? ""); ME = await evalApp(`(() => window.napplet.identity.getPublicKey())()`); }
@@ -223,7 +223,7 @@ L("Dev key after None→Dev again:", sameKey === ME ? "same (page-lifetime key)"
 ME = sameKey || ME;
 const inboxRow = await waitApp(`document.querySelector('#inbox li.yo-item')?.dataset.id`, 20000);
 check("receive: stored Yo (kind 7 :yo:, e/p/k/emoji/t) shown in 届いた Yo via outbox.query", inboxRow === inYo.id, String(inboxRow));
-const inName = await waitApp(`(() => { const n = document.querySelector('#inbox li.yo-item .from-name')?.textContent; return n && n !== '読み込み中…' ? n : ''; })()`, 15000);
+const inName = await waitApp(`(() => { const n = document.querySelector('#inbox li.yo-item .from-name')?.textContent; return n && n !== '読み込み中…' && n !== 'Loading…' ? n : ''; })()`, 15000);
 check("receive: sender name resolved from verified kind 0 via outbox", inName === `friend1_${tag}`, String(inName));
 // live
 const liveYo = signNode({ kind: 7, created_at: now(), content: ":yo:", tags: yoTags(ME, fakeMeK0) }, F2.sk);
@@ -247,17 +247,17 @@ L("follow state:", fstate);
 const { bech32 } = await import("@scure/base");
 const npubX = bech32.encode("npub", bech32.toWords(hexToBytes(X.pk)), 90);
 await evalApp(`(() => { const s = document.getElementById('search'); s.value = ${JSON.stringify(npubX)}; s.dispatchEvent(new Event('input')); })()`);
-const pickName = await waitApp(`(() => { const b = document.querySelector('#search-results button.pick'); const n = b?.querySelector('.pick-name')?.textContent; return n && n !== 'この npub' ? n : ''; })()`, 15000);
+const pickName = await waitApp(`(() => { const b = document.querySelector('#search-results button.pick'); const n = b?.querySelector('.pick-name')?.textContent; return n && n !== 'この npub' && n !== 'This npub' ? n : ''; })()`, 15000);
 check("recipient candidate from npub shows the verified kind 0 name", pickName === `stranger_${tag}`, String(pickName));
 await evalApp(`document.querySelector('#search-results button.pick').click()`);
 await evalApp(`document.getElementById('send').click()`);
 const before = relayLog.filter((x) => x.type === "EVENT").length;
 const approved1 = await approve("send");
 check("shell shows its own signing/publish confirmation before signing", approved1);
-const status1 = await waitApp(`(() => { const s = document.getElementById('status'); return s && /✓|送れ|違/.test(s.textContent) ? s.textContent : ''; })()`, 20000);
+const status1 = await waitApp(`(() => { const s = document.getElementById('status'); return s && /✓|送れ|違|Not sent|differs/.test(s.textContent) ? s.textContent : ''; })()`, 20000);
 const pub1 = relayLog.filter((x) => x.type === "EVENT").slice(before);
 const ev1 = pub1.find((x) => x.kind === 7);
-check("send: UI reports success", /✓ Yo! を送りました/.test(String(status1)), String(status1));
+check("send: UI reports success", /✓ Yo! (を送りました|sent)/.test(String(status1)), String(status1));
 check("send: relay received kind 7 ':yo:' signed by the shell user", ev1 && ev1.pubkey === ME && ev1.content === ":yo:", JSON.stringify(ev1 ?? {}).slice(0, 300));
 const tg = ev1?.tags ?? [];
 check("send: tags = e(latest kind0 of recipient, relay hint, recipient), p, k=0, emoji yo hosted PNG, t=yo",
@@ -272,7 +272,7 @@ const before2 = relayLog.filter((x) => x.type === "EVENT").length;
 const reId = await evalApp(`document.querySelector('#sent li.yo-item').dataset.id`);
 await evalApp(`document.querySelector('#sent li.yo-item button.yo-back').click()`);
 await approve("re-yo");
-const note2 = await waitApp(`(() => { const n = document.querySelector('#sent li.yo-item[data-id="${reId}"] .row-note'); return n && !n.hidden && /✓|送れ|違/.test(n.textContent) ? n.textContent : ''; })()`, 20000);
+const note2 = await waitApp(`(() => { const n = document.querySelector('#sent li.yo-item[data-id="${reId}"] .row-note'); return n && !n.hidden && /✓|送れ|違|Not sent|differs/.test(n.textContent) ? n.textContent : ''; })()`, 20000);
 const ev2 = relayLog.filter((x) => x.type === "EVENT").slice(before2).find((x) => x.kind === 7);
 check("re-Yo from sent history publishes a new Yo to the same recipient", ev2 && ev2.tags.find((t) => t[0] === "p")?.[1] === X.pk && /✓/.test(String(note2)), String(note2));
 const nSent = await waitApp(`document.querySelectorAll('#sent li.yo-item').length >= 2 && document.querySelectorAll('#sent li.yo-item').length`, 10000);
@@ -283,9 +283,9 @@ await evalApp(`document.getElementById('tab-in').click()`);
 const before3 = relayLog.filter((x) => x.type === "EVENT").length;
 await evalApp(`document.querySelector('#inbox li.yo-item button.yo-back').click()`);
 await approve("yo-back");
-const note3 = await waitApp(`(() => { const n = document.querySelector('#inbox li.yo-item .row-note'); return n && !n.hidden && /✓|送れ|違/.test(n.textContent) ? n.textContent : ''; })()`, 20000);
+const note3 = await waitApp(`(() => { const n = document.querySelector('#inbox li.yo-item .row-note'); return n && !n.hidden && /✓|送れ|違|Not sent|differs/.test(n.textContent) ? n.textContent : ''; })()`, 20000);
 const ev3 = relayLog.filter((x) => x.type === "EVENT").slice(before3).find((x) => x.kind === 7);
-check("Yo back from inbox goes to the verified author", ev3 && ev3.tags.find((t) => t[0] === "p")?.[1] === F2.pk && ev3.tags.find((t) => t[0] === "e")?.[1] === k0.get(F2.pk).id && /返しました/.test(String(note3)), String(note3));
+check("Yo back from inbox goes to the verified author", ev3 && ev3.tags.find((t) => t[0] === "p")?.[1] === F2.pk && ev3.tags.find((t) => t[0] === "e")?.[1] === k0.get(F2.pk).id && /返しました|sent back/.test(String(note3)), String(note3));
 await shot("4-yo-back");
 
 // 8) Deny path: shell denial → error, no history added
@@ -293,7 +293,7 @@ const sentBefore = await evalApp(`document.querySelectorAll('#sent li.yo-item').
 await evalApp(`document.querySelector('#inbox li.yo-item:nth-child(2) button.yo-back').click()`);
 const dlg = await waitTop(`(() => { const d = document.getElementById('paja-confirmation-dialog'); return !!(d && d.open); })()`, 15000);
 if (dlg) await evalTop(`document.getElementById('paja-confirmation-deny').click()`);
-const note4 = await waitApp(`(() => { const n = document.querySelector('#inbox li.yo-item:nth-child(2) .row-note'); return n && !n.hidden && /送れ|違/.test(n.textContent) ? n.textContent : ''; })()`, 20000);
+const note4 = await waitApp(`(() => { const n = document.querySelector('#inbox li.yo-item:nth-child(2) .row-note'); return n && !n.hidden && /送れ|違|Not sent|differs/.test(n.textContent) ? n.textContent : ''; })()`, 20000);
 const sentAfter = await evalApp(`document.querySelectorAll('#sent li.yo-item').length`);
 check("shell denial: napplet reports failure, history unchanged", !!dlg && !!note4 && sentAfter === sentBefore, `${note4} rows ${sentBefore}->${sentAfter}`);
 

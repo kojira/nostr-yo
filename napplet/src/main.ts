@@ -7,6 +7,8 @@ import { parsePubkey, shortNpub, toNpub } from "../../src/yo.js";
 import { searchFollows } from "../../src/follows.js";
 import { formatWhen } from "../../src/session.js";
 import { YoController } from "./controller.js";
+import { applyStatic, detectLang, getLang, setLang, t } from "../../src/i18n.js";
+import { iconButton } from "../../src/icons.js";
 import { sdkPort, type YoPort } from "./port.js";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -140,18 +142,18 @@ function renderAccount() {
   const caps = $("caps");
   const missing = (["identity", "outbox"] as const).filter((d) => !port.has[d]);
   caps.hidden = missing.length === 0;
-  caps.textContent = missing.length ? `このシェルは ${missing.join(" / ")} に対応していないため、Yo! を使えません。` : "";
+  caps.textContent = missing.length ? t("nap.caps", { caps: missing.join(" / ") }) : "";
   const acc = $("account");
   if (!loggedIn) {
     acc.hidden = true;
     acc.replaceChildren();
-    $("auth-note").textContent = !port.has.identity ? "シェルが identity に対応していません。" : ctl.identityKnown ? "シェルでアカウント（署名者）を接続すると使えます。" : "シェルを確認中…";
+    $("auth-note").textContent = !port.has.identity ? t("nap.noIdentity") : ctl.identityKnown ? t("nap.connect") : t("nap.checking");
     return;
   }
   ctl.want([ctl.account]);
   const { name, picture } = nameOf(ctl.account);
-  const label = el("span", "acc-name", name || "自分");
-  label.title = toNpub(ctl.account);
+  const label = el("span", "acc-name sr", name || t("me"));
+  acc.title = `${name || t("me")}\n${toNpub(ctl.account)}`;
   acc.replaceChildren(avatar(ctl.account, picture, name || "?"), label);
   acc.hidden = false;
 }
@@ -170,18 +172,18 @@ function rowFor(kind: "in" | "out", pk: string, evId: string, createdAt: number,
   who.setAttribute("aria-expanded", String(open));
   who.setAttribute("aria-controls", detId);
   who.append(avatar(pk, picture, name));
-  const t = el("span", "who-text");
-  t.append(el("span", name ? "from-name" : "from-name none", name || (state === "pending" ? "読み込み中…" : "名前なし")));
+  const tx = el("span", "who-text");
+  tx.append(el("span", name ? "from-name" : "from-name none", name || (state === "pending" ? t("loading") : t("noName"))));
   const when = el("time", "when", formatWhen(createdAt));
   when.setAttribute("datetime", new Date(createdAt * 1000).toISOString());
-  t.append(when);
-  who.append(t, chevron());
+  tx.append(when);
+  who.append(tx, chevron());
   // Recipient = verified author (inbox) or the single verified p tag of my own Yo (sent).
-  const btn = el("button", "yo-back", kind === "in" ? "Yo! を返す" : "もう一度 Yo!") as HTMLButtonElement;
+  const btn = el("button", "yo-back") as HTMLButtonElement;
   btn.type = "button";
   btn.dataset.to = pk;
   btn.dataset.focusKey = `btn:${key}`;
-  btn.setAttribute("aria-label", kind === "in" ? `${name || "この相手"} に Yo! を返す` : `${name || "この相手"} にもう一度 Yo! を送る`);
+  iconButton(btn, kind === "in" ? "reply" : "again", t(kind === "in" ? "row.back" : "row.again", { name: name || t("row.someone") }), "Yo!");
   btn.disabled = ctl.sending;
   btn.onclick = () => { void ctl.send(pk, key); };
   const ns = ctl.notes.get(key);
@@ -218,7 +220,7 @@ function moreButton(panel: HTMLElement, total: number, shown: number, onMore: ()
       panel.append(more);
     }
     more.onclick = onMore;
-    more.textContent = `さらに表示（全 ${total} 件）`;
+    more.textContent = t("more", { n: total });
   } else more?.remove();
 }
 
@@ -227,9 +229,9 @@ function renderInbox() {
   if (!ctl.account) { ul.replaceChildren(); return; }
   const rows = ctl.received.slice(0, Math.min(inboxShown, 100));
   ctl.want(rows.map((y) => y.ev.pubkey));
-  keepFocus(ul, () => ul.replaceChildren(...rows.map((y) => rowFor("in", y.ev.pubkey, y.ev.id, y.ev.created_at, y.ours ? undefined : `他のアプリから（絵文字: ${y.emojiHost}・読み込みません）`))));
+  keepFocus(ul, () => ul.replaceChildren(...rows.map((y) => rowFor("in", y.ev.pubkey, y.ev.id, y.ev.created_at, y.ours ? undefined : t("row.otherApp", { host: y.emojiHost })))));
   const note = $("inbox-note");
-  note.textContent = ctl.received.length ? "" : ctl.inboxLoaded ? "まだ Yo は届いていません。" : "読み込み中…";
+  note.textContent = ctl.received.length ? "" : ctl.inboxLoaded ? t("inbox.empty") : t("loading");
   note.hidden = ctl.received.length > 0;
   moreButton($("panel-in"), ctl.received.length, rows.length, () => { inboxShown = Math.min(inboxShown + 20, 100); render(); });
 }
@@ -241,7 +243,7 @@ function renderSent() {
   if (tab === "out") ctl.want(rows.map((y) => y.to));
   keepFocus(ul, () => ul.replaceChildren(...rows.map((y) => rowFor("out", y.to, y.ev.id, y.ev.created_at))));
   const note = $("sent-note");
-  note.textContent = ctl.sent.length ? "" : ctl.sentLoaded ? "まだ Yo を送っていません。" : "読み込み中…";
+  note.textContent = ctl.sent.length ? "" : ctl.sentLoaded ? t("sent.empty") : t("loading");
   note.hidden = ctl.sent.length > 0;
   moreButton($("panel-out"), ctl.sent.length, rows.length, () => { sentShown = Math.min(sentShown + 20, 100); render(); });
 }
@@ -273,7 +275,7 @@ function renderMainNote() {
   const ul = $("send-results");
   ul.replaceChildren(...Object.entries(relays).slice(0, 20).map(([url, ok]) => {
     const li = el("li", ok ? "ok" : "err");
-    li.append(el("span", "url", url), el("span", "res", ok ? "✓ 受理" : "✗ 失敗"));
+    li.append(el("span", "url", url), el("span", "res", ok ? t("res.ok") : t("res.fail")));
     return li;
   }));
   det.hidden = false;
@@ -289,25 +291,25 @@ async function sendFromForm() {
   if (selected) to = selected.pubkey;
   else {
     const v = input("search").value.trim();
-    if (!v) { ctl.notes.set("main", { text: "宛先を選んでください", kind: "err" }); render(); return; }
-    try { to = parsePubkey(v); } catch { ctl.notes.set("main", { text: "宛先が見つかりません。候補から選ぶか npub を入力してください", kind: "err" }); render(); return; }
+    if (!v) { ctl.notes.set("main", { text: t("err.pickTo"), kind: "err" }); render(); return; }
+    try { to = parsePubkey(v); } catch { ctl.notes.set("main", { text: t("err.badTo"), kind: "err" }); render(); return; }
   }
   const ok = await ctl.send(to, "main");
   if (ok) { clearSelection(true); bounce(); }
 }
 
 function renderFollowState() {
-  const t = $("follow-state");
+  const fs = $("follow-state");
   let msg = "";
   let bad = false;
   switch (ctl.followPhase) {
-    case "loading": case "profiles": msg = "フォローを読み込み中…"; break;
-    case "failed": msg = "フォローを読み込めませんでした。npub を入力して送れます。"; bad = true; break;
-    case "none": msg = "フォローが見つかりません。npub を入力して送れます。"; break;
+    case "loading": case "profiles": msg = t("follow.loading"); break;
+    case "failed": msg = t("follow.failed"); bad = true; break;
+    case "none": msg = t("follow.none"); break;
   }
-  t.textContent = msg;
-  t.className = bad ? "small bad" : "small";
-  t.hidden = !msg;
+  fs.textContent = msg;
+  fs.className = bad ? "small bad" : "small";
+  fs.hidden = !msg;
 }
 
 let lastSearchKey = "";
@@ -324,16 +326,16 @@ function renderSearch(force = false) {
     ctl.want([manual]);
     const { name, picture } = nameOf(manual);
     const li = el("li");
-    li.append(pickButton(manual, name || "この npub", picture, name ? "" : shortNpub(manual), !!name));
+    li.append(pickButton(manual, name || t("thisNpub"), picture, name ? "" : shortNpub(manual), !!name));
     ul.replaceChildren(li);
     return;
   }
   if (!ctl.follows.length) {
-    ul.replaceChildren(...(ctl.followPhase === "loading" || ctl.followPhase === "profiles" ? [] : [el("li", "none", "候補がありません")]));
+    ul.replaceChildren(...(ctl.followPhase === "loading" || ctl.followPhase === "profiles" ? [] : [el("li", "none", t("search.noCandidates"))]));
     return;
   }
   const rows = searchFollows(q, ctl.follows, ctl.profileMap(), 30);
-  if (!rows.length) { ul.replaceChildren(el("li", "none", ctl.followPhase === "profiles" ? "見つかりません（読み込み中）" : "見つかりません")); return; }
+  if (!rows.length) { ul.replaceChildren(el("li", "none", ctl.followPhase === "profiles" ? t("search.notFoundLoading") : t("search.notFound"))); return; }
   const counts = new Map<string, number>();
   for (const r of rows) counts.set(r.label, (counts.get(r.label) ?? 0) + 1);
   ul.replaceChildren(...rows.map((r) => {
@@ -349,10 +351,10 @@ function pickButton(pubkey: string, label: string, picture: string, sub: string,
   b.type = "button";
   b.dataset.pubkey = pubkey;
   b.append(avatar(pubkey, picture, hasProfile ? label : ""));
-  const t = el("span", "pick-text");
-  t.append(el("span", hasProfile ? "pick-name" : "pick-name none", label));
-  if (sub) t.append(el("span", "pick-sub", sub));
-  b.append(t);
+  const tx = el("span", "pick-text");
+  tx.append(el("span", hasProfile ? "pick-name" : "pick-name none", label));
+  if (sub) tx.append(el("span", "pick-sub", sub));
+  b.append(tx);
   b.onclick = () => selectRecipient(pubkey, label, picture);
   return b;
 }
@@ -364,12 +366,14 @@ function selectRecipient(pubkey: string, label: string, picture: string) {
   box.dataset.pubkey = pubkey;
   const x = el("button", "rm", "×") as HTMLButtonElement;
   x.type = "button";
-  x.setAttribute("aria-label", "宛先を解除");
+  x.setAttribute("aria-label", t("unselect"));
+  x.title = t("unselect");
   x.onclick = () => { clearSelection(true); input("search").focus(); };
   box.append(x);
   box.hidden = false;
   input("search").value = "";
   input("search").hidden = true;
+  updateSendLabel();
   renderSearch(true);
 }
 
@@ -381,10 +385,31 @@ function clearSelection(clearField: boolean) {
   delete box.dataset.pubkey;
   input("search").hidden = false;
   if (clearField) input("search").value = "";
+  updateSendLabel();
   renderSearch(true);
 }
 
+function updateSendLabel() {
+  const b = $("send");
+  const l = selected ? t("send.labelTo", { name: selected.label }) : t("send.label");
+  b.setAttribute("aria-label", l);
+  b.title = l;
+}
+
+// ---------------------------------------------------------------- language
+// No storage in the napplet (sandbox): browser language, with an in-page toggle.
+function applyLang() {
+  document.documentElement.lang = getLang();
+  applyStatic(document);
+  iconButton($("tab-in"), "inbox", t("tab.in"));
+  iconButton($("tab-out"), "sent", t("tab.out"));
+  updateSendLabel();
+}
+
 // ---------------------------------------------------------------- init
+setLang(detectLang(navigator.languages?.length ? navigator.languages : [navigator.language]));
+applyLang();
+$("lang-btn").onclick = () => { setLang(getLang() === "ja" ? "en" : "ja"); applyLang(); lastSearchKey = ""; render(); };
 $("send").onclick = () => { void sendFromForm(); };
 $("tab-in").onclick = () => setTab("in");
 $("tab-out").onclick = () => setTab("out");

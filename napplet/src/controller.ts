@@ -16,12 +16,14 @@ import {
   pickLatestProfile,
   profileFilter,
   sentYoFilter,
+  shortNpub,
   yoFilter,
   type IncomingYo,
   type SentYo,
 } from "../../src/yo.js";
 import { AUTHORS_PER_REQ, chunk, extractFollows, newerProfile, parseProfile, pickLatest, type FollowProfile } from "../../src/follows.js";
 import { DEFAULT_RELAYS } from "../../src/config.js";
+import { getLang, t } from "../../src/i18n.js";
 import type { Closeable, PortEvent, YoPort } from "./port.js";
 
 export type NoteKind = "info" | "ok" | "err";
@@ -234,6 +236,12 @@ export class YoController {
     return !(q.events.length === 0 && q.error);
   }
 
+  /** Name shown in the approve prompt: profile name, else short npub. */
+  recipientLabel(pk: string): string {
+    const p = this.profile(pk).profile;
+    return (p && (p.displayName || p.name)) || shortNpub(pk);
+  }
+
   profile(pk: string): { profile: FollowProfile | undefined; state: LookupState } {
     const p = this.profiles.get(pk);
     if (p) return { profile: p, state: "found" };
@@ -291,42 +299,42 @@ export class YoController {
    * ("main" for the form, "in:<id>" / "s:<id>" for rows).
    */
   async send(to: string, key = "main"): Promise<boolean> {
-    if (!this.account) { this.note(key, "シェルでサインインしてください", "err"); return false; }
-    if (this.sending) { this.note(key, "送信中です。少しお待ちください", "err"); return false; }
-    if (!this.port.has.outbox) { this.note(key, "このシェルは outbox に対応していないため送れません", "err"); return false; }
-    if (!isHex64(to) || !isValidXOnlyPubkey(to)) { this.note(key, "宛先の公開鍵が正しくありません", "err"); return false; }
+    if (!this.account) { this.note(key, t("nap.signIn"), "err"); return false; }
+    if (this.sending) { this.note(key, t("err.busy"), "err"); return false; }
+    if (!this.port.has.outbox) { this.note(key, t("nap.noOutbox"), "err"); return false; }
+    if (!isHex64(to) || !isValidXOnlyPubkey(to)) { this.note(key, t("nap.badPk"), "err"); return false; }
     const gen = this.gen;
     const mine = this.account;
     this.sending = true;
     this.lastRelays = null;
     try {
-      this.note(key, "相手のプロフィールを確認中…");
+      this.note(key, t("nap.checkingProfile"));
       const q = await this.port.query([profileFilter(to)], { authors: [to], relays: this.hints, timeoutMs: 8000 });
       if (!this.alive(gen)) return false;
       const target = pickLatestProfile(q.events.map((e) => ({ ev: e.event, relay: relayHintOf(e.relayHints) })), to);
       if (!target) {
-        this.note(key, q.events.length === 0 && q.error ? "リレーに接続できず送れませんでした" : "相手のプロフィールが見つからないため送れません", "err");
+        this.note(key, q.events.length === 0 && q.error ? t("err.relayDown") : t("err.noProfileTo"), "err");
         return false;
       }
       const req = buildYo(target, this.now());
       const route = await this.publishRoute(mine, to);
       if (!this.alive(gen)) return false;
-      this.note(key, "シェルの確認画面で署名・送信を承認してください…");
+      this.note(key, t("nap.approve", { name: this.recipientLabel(to) }));
       const res = await this.port.publish(structuredClone(req), route);
       if (!this.alive(gen)) { return false; }
       if (res.relays) this.lastRelays = res.relays;
       if (!res.ok) {
-        this.note(key, `送れませんでした${res.error ? `（${short(res.error, 80)}）` : ""}`, "err");
+        this.note(key, t("nap.failed", { detail: res.error ? (getLang() === "ja" ? `（${short(res.error, 80)}）` : ` (${short(res.error, 80)})`) : "" }), "err");
         return false;
       }
       const problems = checkSignedYo(res.event, req, mine);
       if (problems.length) {
         console.warn("nostr-yo napplet: shell-signed event differs from the request:", problems);
-        this.note(key, "シェルが返した署名済みイベントが依頼内容と違います（送信済みの可能性あり・履歴には追加しません）", "err");
+        this.note(key, t("nap.mismatch"), "err");
         return false;
       }
       this.addSent(res.event, mine, gen);
-      this.note(key, key.startsWith("in:") ? "✓ Yo! を返しました" : "✓ Yo! を送りました", "ok");
+      this.note(key, key.startsWith("in:") ? t("send.backOk") : t("send.ok"), "ok");
       return true;
     } finally {
       this.sending = false;

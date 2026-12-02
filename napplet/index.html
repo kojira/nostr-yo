@@ -11,20 +11,21 @@
 <header class="bar">
   <h1 id="logo"><img id="logo-img" alt="Yo!" width="36" height="36"><span>Yo!</span></h1>
   <div id="account" class="account" hidden></div>
+  <button id="lang-btn" class="lang-btn" type="button" data-i18n="lang.toggle" data-i18n-label="lang.toggleLabel">EN</button>
 </header>
 
 <main>
   <section id="auth" class="card">
-    <p class="lead">Nostr で「Yo!」だけを送り合う。</p>
-    <p class="small" id="auth-note" role="status" aria-live="polite">シェルを確認中…</p>
+    <p class="lead" data-i18n="app.lead">Nostr で「Yo!」だけを送り合う。</p>
+    <p class="small" id="auth-note" role="status" aria-live="polite" data-i18n="nap.checking">シェルを確認中…</p>
   </section>
 
   <p id="caps" class="warn" role="status" aria-live="polite" hidden></p>
 
-  <section id="inbox-card" class="card" hidden aria-label="Yo の履歴">
-    <div id="tabs" class="tabs" role="tablist" aria-label="Yo の履歴">
-      <button id="tab-in" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-in">届いた Yo</button>
-      <button id="tab-out" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-out" tabindex="-1">送った Yo</button>
+  <section id="inbox-card" class="card" hidden data-i18n-label="tabs" aria-label="Yo の履歴">
+    <div id="tabs" class="tabs" role="tablist" data-i18n-label="tabs" aria-label="Yo の履歴">
+      <button id="tab-in" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-in" data-i18n-label="tab.in" aria-label="届いた Yo"></button>
+      <button id="tab-out" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-out" tabindex="-1" data-i18n-label="tab.out" aria-label="送った Yo"></button>
     </div>
     <div id="panel-in" role="tabpanel" aria-labelledby="tab-in">
       <ul id="inbox"></ul>
@@ -37,17 +38,16 @@
   </section>
 
   <section id="sendbox" class="card" hidden>
-    <h2>Yo! を送る</h2>
-    <label class="sr" for="search">宛先</label>
-    <input id="search" type="search" placeholder="フォローの名前 または npub" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+    <label class="sr" for="search" data-i18n="to">宛先</label>
+    <input id="search" type="search" data-i18n-ph="search.ph" placeholder="名前 / npub" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
     <p class="small" id="follow-state" role="status" aria-live="polite"></p>
     <ul id="search-results" class="search-results"></ul>
     <div id="selected" class="selected" hidden></div>
-    <button id="send" class="yo-btn" type="button">Yo!</button>
+    <button id="send" class="yo-btn" type="button" aria-label="選んだ相手に Yo! を送る">Yo!</button>
     <div id="status" class="status" role="status" aria-live="polite" hidden></div>
-    <details id="send-detail" class="detail" hidden><summary>リレーごとの結果（シェル報告）</summary><ul id="send-results" class="results"></ul></details>
+    <details id="send-detail" class="detail" hidden><summary data-i18n="send.resultsShell">リレーごとの結果（シェル報告）</summary><ul id="send-results" class="results"></ul></details>
   </section>
-  <p class="small foot">napplet 版 — 署名・リレー・アカウントはシェルが管理します。このアプリは鍵もリレー接続も持ちません。</p>
+  <p class="small foot" data-i18n="nap.foot">napplet 版 — 署名・リレー・アカウントはシェルが管理します。このアプリは鍵もリレー接続も持ちません。</p>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </body>

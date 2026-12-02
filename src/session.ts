@@ -6,6 +6,7 @@
 // moment the user taps a button, and the extension's current key is re-checked
 // against this pubkey first. No secret key, token, or signature is ever stored.
 import { isHex64, isValidXOnlyPubkey } from "./yo.js";
+import { t } from "./i18n.js";
 
 export const LS_SESSION = "nostr-yo:session";
 
@@ -49,15 +50,15 @@ export function compareSigner(account: string, extPubkey: unknown): SignerState 
   return extPubkey === account ? "ready" : "mismatch";
 }
 
-/** Short Japanese label for the signer state (never claims "connected" unless ready). */
+/** Short localized label for the signer state (never claims "connected" unless ready). */
 export function signerLabel(s: SignerState): string {
   switch (s) {
-    case "checking": return "拡張を確認中…";
-    case "unverified": return "送信時に拡張で確認します";
-    case "ready": return "送信できます";
-    case "missing": return "拡張が見つかりません（受信の表示のみ）";
-    case "mismatch": return "拡張のアカウントが違います";
-    case "error": return "拡張に接続できません";
+    case "checking": return t("signer.checking");
+    case "unverified": return t("signer.unverified");
+    case "ready": return t("signer.ready");
+    case "missing": return t("signer.missing");
+    case "mismatch": return t("signer.mismatch");
+    case "error": return t("signer.error");
   }
 }
 
