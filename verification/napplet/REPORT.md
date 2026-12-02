@@ -87,3 +87,21 @@ Minimum feasible alternatives (not implemented; owner to choose):
   key (e.g. the owner's existing signer app if it offers bunker mode); keeps the official CLI
   path, no new code, but is NIP-46 at the transport level.
 - **C. soyLI Quick Vibe studio** (third-party, experimental, larger workflow) as above.
+
+## e2412: local NIP-07 publisher (`napplet/publish/`, localhost only)
+| Check | Result | Real or mock |
+|---|---|---|
+| napplet `tsc --noEmit` (now includes `publish/`) | pass | — |
+| napplet unit tests | 16/16 (11 controller + 5 publisher plan/check) | throwaway keys |
+| build | `dist/index.html` sha256 `81b2849f…7beb` (unchanged from e2408) | — |
+| browser run `scripts/publish-verify-napplet.mjs` | **16/16** — `publisher/result.json`, screenshots | REAL: publisher server + page in headless Chrome. MOCK: `window.nostr` (throwaway key), Blossom server, relay — all on 127.0.0.1 |
+
+Covered: 127.0.0.1-only listen, non-local Host → 403; nothing called on load; buttons locked until
+review + confirmation; non-https remote Blossom rejected; review shows publisher, kind 24242 and
+kind 35129 JSON and destinations; ①→④ each happen only on their click (sign auth, PUT with
+`Authorization: Nostr …` + `X-SHA-256`, sign manifest, relay `OK`); editing destinations discards
+signed data; a signer that alters tags is rejected before any upload.
+
+NOT verified: a real NIP-07 extension (popup UX, extension-specific behavior), real Blossom
+servers (CORS, BUD-02 auth acceptance, size limits), real relays, discovery of the published
+manifest by shells. Nothing was signed with a real key; nothing was uploaded or published.

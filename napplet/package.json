@@ -13,6 +13,7 @@
     "test": "node scripts/test.mjs",
     "conformance": "napplet-conformance ./dist --ready-timeout 15000 --settle 3000",
     "dev": "kehto paja --target-url http://127.0.0.1:5173 -- vite --host 127.0.0.1 --port 5173 --strictPort",
+    "publisher": "node publish/server.mjs",
     "paja:dist": "kehto paja --target-url http://127.0.0.1:4173 -- vite preview --host 127.0.0.1 --port 4173 --strictPort"
   },
   "dependencies": {

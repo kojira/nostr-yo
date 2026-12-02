@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>nostr-yo napplet 公開（ローカル専用）</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Hiragino Sans", sans-serif; max-width: 860px; margin: 0 auto; padding: 12px 16px 60px; color: #222; background: #faf8ff; }
+  h1 { font-size: 20px; } h2 { font-size: 16px; margin: 0 0 8px; }
+  section { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 12px 0; box-shadow: 0 2px 10px rgba(80,40,160,.08); }
+  .warn { background: #fff4e5; border: 1px solid #f0c27a; }
+  textarea { width: 100%; min-height: 3.2em; font: 14px ui-monospace, monospace; box-sizing: border-box; }
+  pre { background: #f4f1fb; padding: 8px; border-radius: 8px; overflow: auto; font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  button { font-size: 15px; padding: 8px 14px; margin: 4px 4px 4px 0; border-radius: 10px; border: 1px solid #b9a6ef; background: #efe8ff; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  .ok { color: #0b6b3a; } .err { color: #a1251b; } .muted { color: #666; font-size: 13px; }
+  dt { font-weight: 700; margin-top: 6px; } dd { margin: 0 0 0 1em; font-family: ui-monospace, monospace; font-size: 13px; word-break: break-all; }
+  ol.log { font-size: 13px; font-family: ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>nostr-yo napplet 公開（ローカル専用・NIP-07）</h1>
+<section class="warn">
+  <p>この画面は <b>手元の 127.0.0.1 でだけ</b> 使う公開用ツールです。署名はブラウザの NIP-07 拡張だけが行い、この画面とサーバーは秘密鍵を扱いません。
+  各ボタンを押すまで、署名・アップロード・リレー送信は一切行いません。入力を変えると署名済みの内容は破棄されます。</p>
+  <p class="muted">「ローカル専用」は誤って公開ページとして使われないための制限で、配布物のコピー防止ではありません（成果物と manifest は誰でも読めるファイルです）。</p>
+</section>
+
+<section>
+  <h2>1. 公開する成果物</h2>
+  <dl id="artifact"><dd>読み込み中…</dd></dl>
+</section>
+
+<section>
+  <h2>2. 送信先</h2>
+  <label>Blossom サーバー（index.html のアップロード先。空白/改行区切り、https://）<textarea id="servers" placeholder="https://blossom.example.com"></textarea></label>
+  <label>リレー（アプリ登録 kind 35129 の送信先。wss://）<textarea id="relays" placeholder="wss://relay.example.com"></textarea></label>
+</section>
+
+<section>
+  <h2>3. 公開者（NIP-07 の公開鍵）</h2>
+  <button id="get-pk">NIP-07 拡張から公開鍵を取得</button>
+  <p class="muted">公開鍵の取得だけで、署名はしません。この公開鍵が napplet の作者 ID になります。</p>
+  <dl id="publisher"></dl>
+</section>
+
+<section>
+  <h2>4. 確認</h2>
+  <button id="review">署名内容を表示</button>
+  <div id="plan"></div>
+  <label><input type="checkbox" id="agree" disabled> 公開者・アップロード許可・アプリ登録内容・送信先を確認しました</label>
+</section>
+
+<section>
+  <h2>5. 実行（各ボタンが 1 回ずつの明示操作）</h2>
+  <button id="sign-upload" disabled>① アップロード許可 (kind 24242) に署名</button>
+  <button id="upload" disabled>② Blossom へアップロード</button>
+  <button id="sign-manifest" disabled>③ アプリ登録 (kind 35129) に署名</button>
+  <button id="publish" disabled>④ リレーへ送信</button>
+  <ol class="log" id="log"></ol>
+</section>
+<script type="module" src="/ui.js"></script>
+</body>
+</html>

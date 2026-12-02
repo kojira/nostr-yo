@@ -4,5 +4,5 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"], "strict": true, "noUncheckedIndexedAccess": true,
     "noEmit": true, "skipLibCheck": true, "types": ["vite/client"]
   },
-  "include": ["src", "test", "vite.config.ts", "../src"]
+  "include": ["src", "test", "publish", "vite.config.ts", "../src"]
 }

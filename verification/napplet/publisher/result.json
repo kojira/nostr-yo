@@ -1,0 +1,88 @@
+{
+  "when": "2026-12-02T07:16:10.277Z",
+  "artifactSha": "81b2849f71bcbc047b104b2bd2429cd040aa5c95936b65e4c52acc89712b7beb",
+  "pass": 16,
+  "total": 16,
+  "results": [
+    {
+      "name": "non-local Host header rejected (403)",
+      "ok": true,
+      "detail": "403"
+    },
+    {
+      "name": "server listens on 127.0.0.1 only",
+      "ok": true,
+      "detail": "node    79450 kojira   13u  IPv4 0x8d81a40eb7784fb2      0t0  TCP 127.0.0.1:32868 (LISTEN)"
+    },
+    {
+      "name": "artifact shown with sha256 = dist/index.html and d=nostr-yo",
+      "ok": true,
+      "detail": "81b2849f71bc"
+    },
+    {
+      "name": "on load: no getPublicKey, no signature, no upload, no relay send",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "action buttons disabled before confirmation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "get-pk shows publisher pubkey, no signature",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "non-https remote Blossom URL rejected at review",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "review shows publisher, kind 24242 upload auth, kind 35129 registration, server tag and relay",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "review alone signs/sends nothing; actions still need the confirmation checkbox",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "after confirmation only step ① is enabled",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "① signs exactly one kind 24242 (t=upload, x=artifact, server=host), nothing uploaded yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "② uploads dist/index.html bytes with the signed auth; nothing on relay yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "③ signs kind 35129 = plugin template + server tag; nothing sent yet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "④ sends the signed 35129 to the mock relay only after the click; relay OK shown",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "editing destinations discards confirmation and signed data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "signer returning different tags is rejected; upload stays disabled",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
