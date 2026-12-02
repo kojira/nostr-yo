@@ -1,0 +1,29 @@
+
+> nostr-yo-napplet@0.1.0 conformance /Volumes/2TB/openclaw/workspace/projects/opencrab/data/agents/c56f19e0-095b-43b7-b8c1-78dff6cf4f6d/workspace/projects/nostr-yo/napplet
+> napplet-conformance ./dist --ready-timeout 15000 --settle 3000
+
+Conformance report for napplet
+
+  manifest
+    [SKIP] manifest/event-kind — No NIP-5D manifest event was resolved
+    [SKIP] manifest/index-html — No NIP-5D manifest event was resolved
+    [SKIP] manifest/requires — No NIP-5D manifest event was resolved
+    [SKIP] manifest/requires-known — No NIP-5D manifest event was resolved
+    [SKIP] manifest/media-usable — No NIP-5D manifest event was resolved
+  boot
+    [PASS] boot/sandbox-allow-scripts
+    [PASS] boot/installs-global
+    [PASS] boot/no-boot-error
+    [PASS] boot/no-forbidden-globals
+  wire
+    [PASS] wire/envelope-well-formed — 2 envelope(s) valid
+    [PASS] wire/port-only
+  degradation
+    [PASS] degrade/domain-absence
+  lifecycle
+    [PASS] lifecycle/keeps-verified-document
+    [SKIP] lifecycle/clean-teardown — Lifecycle not measured
+
+  8 passed, 0 failed, 6 skipped (14 checks)
+
+  RESULT: CONFORMANT

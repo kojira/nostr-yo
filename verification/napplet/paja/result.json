@@ -1,0 +1,923 @@
+{
+  "when": "2026-12-02T02:28:44.721Z",
+  "relay": "ws://127.0.0.1:49689",
+  "paja": "http://127.0.0.1:5494/",
+  "devPubkey": "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa",
+  "results": [
+    {
+      "name": "napplet boots in Paja sandbox iframe; signed-out state shows shell hint (no own login button)",
+      "ok": true,
+      "detail": "シェルでアカウント（署名者）を接続すると使えます。"
+    },
+    {
+      "name": "iframe sandbox is allow-scripts without allow-same-origin",
+      "ok": true,
+      "detail": "allow-scripts"
+    },
+    {
+      "name": "no window.nostr in napplet; localStorage blocked; identity+outbox injected",
+      "ok": true,
+      "detail": "{\"nostr\":\"undefined\",\"napplet\":[\"identity\",\"outbox\",\"shell\"],\"ls\":\"blocked\"}"
+    },
+    {
+      "name": "shell identity change (None→Dev) switches the napplet into the account without reload",
+      "ok": true,
+      "detail": "npub1nreyp0682excllp2skz0fhkymqd5qudq7s6k6sfz0tx7kxlzrz4qtqj36e"
+    },
+    {
+      "name": "identity.getPublicKey returns the Dev signer pubkey",
+      "ok": true,
+      "detail": "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+    },
+    {
+      "name": "receive: stored Yo (kind 7 :yo:, e/p/k/emoji/t) shown in 届いた Yo via outbox.query",
+      "ok": true,
+      "detail": "710e3dbdb87c9577bcdd069f92be4ffdc9dc0363fc6abdb005231cf5f37d437b"
+    },
+    {
+      "name": "receive: sender name resolved from verified kind 0 via outbox",
+      "ok": true,
+      "detail": "friend1_napkym9"
+    },
+    {
+      "name": "receive: live Yo pushed by relay appears at top via outbox.subscribe",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "receive: invalid (id/sig mismatch) event is not shown",
+      "ok": true,
+      "detail": "rows=2"
+    },
+    {
+      "name": "recipient candidate from npub shows the verified kind 0 name",
+      "ok": true,
+      "detail": "stranger_napkym9"
+    },
+    {
+      "name": "shell shows its own signing/publish confirmation before signing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "send: UI reports success",
+      "ok": true,
+      "detail": "✓ Yo! を送りました"
+    },
+    {
+      "name": "send: relay received kind 7 ':yo:' signed by the shell user",
+      "ok": true,
+      "detail": "{\"t\":1796178520992,\"type\":\"EVENT\",\"kind\":7,\"id\":\"2633e955a43d549eb6cd58eb7954342313e2a985d3434fc849770530e185944f\",\"pubkey\":\"98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa\",\"tags\":[[\"e\",\"1dce72fa940cd606999332bc3b357bfe896623a06a1e436914dc26eaddd8c571\",\"ws://127.0.0.1:49689\",\"38707"
+    },
+    {
+      "name": "send: tags = e(latest kind0 of recipient, relay hint, recipient), p, k=0, emoji yo hosted PNG, t=yo",
+      "ok": true,
+      "detail": "[[\"e\",\"1dce72fa940cd606999332bc3b357bfe896623a06a1e436914dc26eaddd8c571\",\"ws://127.0.0.1:49689\",\"3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4\"],[\"p\",\"3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4\",\"ws://127.0.0.1:49689\"],[\"k\",\"0\"],[\"emoji\",\"yo\",\"https://kojira.github.io/nostr-yo/yo.png\"],[\"t\",\"yo\"]]"
+    },
+    {
+      "name": "sent history: own Yo appears in 送った Yo with recipient",
+      "ok": true,
+      "detail": "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+    },
+    {
+      "name": "re-Yo from sent history publishes a new Yo to the same recipient",
+      "ok": true,
+      "detail": "✓ Yo! を送りました"
+    },
+    {
+      "name": "sent history grows to 2",
+      "ok": true,
+      "detail": "rows=2"
+    },
+    {
+      "name": "Yo back from inbox goes to the verified author",
+      "ok": true,
+      "detail": "✓ Yo! を返しました"
+    },
+    {
+      "name": "shell denial: napplet reports failure, history unchanged",
+      "ok": true,
+      "detail": "送れませんでした（publish denied） rows 3->3"
+    },
+    {
+      "name": "shell sign-out (identity.changed \"\") clears the napplet's account state",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "relayLog": [
+    {
+      "t": 1796178516402,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            3
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 64
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516402,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            7
+          ],
+          "#p": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "#k": [
+            "0"
+          ],
+          "limit": 50
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516402,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516402,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            7
+          ],
+          "#p": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "#k": [
+            "0"
+          ],
+          "since": 1796178456
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516403,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516403,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            3
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 64
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516404,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            7
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "#k": [
+            "0"
+          ],
+          "limit": 50
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516404,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            7
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "#k": [
+            "0"
+          ],
+          "since": 1796178456
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516407,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516407,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            3
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 1
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516758,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178516759,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            0
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ]
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517031,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            3
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 64
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517031,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            7
+          ],
+          "#p": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "#k": [
+            "0"
+          ],
+          "limit": 50
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178517032,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517032,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            7
+          ],
+          "#p": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "#k": [
+            "0"
+          ],
+          "since": 1796178457
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178517033,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517040,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517052,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            7
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "#k": [
+            "0"
+          ],
+          "limit": 50
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517055,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            7
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "#k": [
+            "0"
+          ],
+          "since": 1796178457
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517062,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            3
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 1
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517381,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "9cda28648e1a772671ce31ad2245fc8c22ffd0ad197c39f89c99c99e48454851"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178517382,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            0
+          ],
+          "authors": [
+            "9cda28648e1a772671ce31ad2245fc8c22ffd0ad197c39f89c99c99e48454851"
+          ]
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178518023,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "7cf17c72987dd1a9a3c45bb456e6cdb2b62ea475c044ed1316f628c58a2f1efe"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178518024,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            0
+          ],
+          "authors": [
+            "7cf17c72987dd1a9a3c45bb456e6cdb2b62ea475c044ed1316f628c58a2f1efe"
+          ]
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178520024,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178520025,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            0
+          ],
+          "authors": [
+            "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+          ]
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178520196,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178520197,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            0
+          ],
+          "authors": [
+            "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+          ],
+          "limit": 1
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178520207,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178520208,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178520992,
+      "type": "EVENT",
+      "kind": 7,
+      "id": "2633e955a43d549eb6cd58eb7954342313e2a985d3434fc849770530e185944f",
+      "pubkey": "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa",
+      "tags": [
+        [
+          "e",
+          "1dce72fa940cd606999332bc3b357bfe896623a06a1e436914dc26eaddd8c571",
+          "ws://127.0.0.1:49689",
+          "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+        ],
+        [
+          "p",
+          "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4",
+          "ws://127.0.0.1:49689"
+        ],
+        [
+          "k",
+          "0"
+        ],
+        [
+          "emoji",
+          "yo",
+          "https://kojira.github.io/nostr-yo/yo.png"
+        ],
+        [
+          "t",
+          "yo"
+        ]
+      ],
+      "content": ":yo:"
+    },
+    {
+      "t": 1796178521415,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178521416,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            0
+          ],
+          "authors": [
+            "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+          ],
+          "limit": 1
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178521417,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178521417,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178522192,
+      "type": "EVENT",
+      "kind": 7,
+      "id": "6c7c9eeda9ad8cb5cb762a7c55396a163ae74399c1d44db707e55c61ce9b0f86",
+      "pubkey": "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa",
+      "tags": [
+        [
+          "e",
+          "1dce72fa940cd606999332bc3b357bfe896623a06a1e436914dc26eaddd8c571",
+          "ws://127.0.0.1:49689",
+          "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4"
+        ],
+        [
+          "p",
+          "3870733f173177bf9e0083249cb1ce84205fae62f5a39646fc148e9a5e44d5b4",
+          "ws://127.0.0.1:49689"
+        ],
+        [
+          "k",
+          "0"
+        ],
+        [
+          "emoji",
+          "yo",
+          "https://kojira.github.io/nostr-yo/yo.png"
+        ],
+        [
+          "t",
+          "yo"
+        ]
+      ],
+      "content": ":yo:"
+    },
+    {
+      "t": 1796178522506,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "7cf17c72987dd1a9a3c45bb456e6cdb2b62ea475c044ed1316f628c58a2f1efe"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178522507,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            0
+          ],
+          "authors": [
+            "7cf17c72987dd1a9a3c45bb456e6cdb2b62ea475c044ed1316f628c58a2f1efe"
+          ],
+          "limit": 1
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178522512,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178522512,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "7cf17c72987dd1a9a3c45bb456e6cdb2b62ea475c044ed1316f628c58a2f1efe"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178523308,
+      "type": "EVENT",
+      "kind": 7,
+      "id": "4bfb330a307a26ef560d22dae1dbc693955cd8641ea7b46ed3d8c02a9c62be4e",
+      "pubkey": "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa",
+      "tags": [
+        [
+          "e",
+          "11005e370e35fd84316b33b4aeea639766f2d51b48faf1b7f64ec5457551a31b",
+          "ws://127.0.0.1:49689",
+          "7cf17c72987dd1a9a3c45bb456e6cdb2b62ea475c044ed1316f628c58a2f1efe"
+        ],
+        [
+          "p",
+          "7cf17c72987dd1a9a3c45bb456e6cdb2b62ea475c044ed1316f628c58a2f1efe",
+          "ws://127.0.0.1:49689"
+        ],
+        [
+          "k",
+          "0"
+        ],
+        [
+          "emoji",
+          "yo",
+          "https://kojira.github.io/nostr-yo/yo.png"
+        ],
+        [
+          "t",
+          "yo"
+        ]
+      ],
+      "content": ":yo:"
+    },
+    {
+      "t": 1796178523725,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "9cda28648e1a772671ce31ad2245fc8c22ffd0ad197c39f89c99c99e48454851"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178523725,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            0
+          ],
+          "authors": [
+            "9cda28648e1a772671ce31ad2245fc8c22ffd0ad197c39f89c99c99e48454851"
+          ],
+          "limit": 1
+        }
+      ],
+      "n": 1
+    },
+    {
+      "t": 1796178523726,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "98f240bf47564d8ffc2a8584f4dec4d81b4071a0f4356d41227acdeb1be218aa"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    },
+    {
+      "t": 1796178523726,
+      "type": "REQ",
+      "fs": [
+        {
+          "kinds": [
+            10002
+          ],
+          "authors": [
+            "9cda28648e1a772671ce31ad2245fc8c22ffd0ad197c39f89c99c99e48454851"
+          ],
+          "limit": 10
+        }
+      ],
+      "n": 0
+    }
+  ],
+  "console": [
+    "warning: [paja] Target declares `resource` as optional, but a live dev-server frame has direct network access, so Paja leaves `window.napplet.resource` out (NAP-RESOURCE).\n[paja] Serve a self-contained index.html (inline scripts and styles, data: assets) to use `resource`, or declare it under `napplet-optional` to keep live dev-server loading without `window.napplet.resource`."
+  ]
+}

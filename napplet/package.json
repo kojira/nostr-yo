@@ -1,0 +1,34 @@
+{
+  "name": "nostr-yo-napplet",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9+sha512.f49b5a8ea0fdedb44bb3c0c1d6575092a53c2950d95b7ad15df11f17974877a2de3a01c07e934e9b28ce716e51c09a94962c7306d09be2e1e4b18a8c8762fd32",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "test": "node scripts/test.mjs",
+    "conformance": "napplet-conformance ./dist --ready-timeout 15000 --settle 3000",
+    "dev": "kehto paja --target-url http://127.0.0.1:5173 -- vite --host 127.0.0.1 --port 5173 --strictPort",
+    "paja:dist": "kehto paja --target-url http://127.0.0.1:4173 -- vite preview --host 127.0.0.1 --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "@napplet/sdk": "0.39.0"
+  },
+  "devDependencies": {
+    "@kehto/cli": "0.8.3",
+    "@napplet/conformance-cli": "0.7.8",
+    "@napplet/core": "0.45.0",
+    "@napplet/nap": "0.45.0",
+    "@napplet/vite-plugin": "0.18.0",
+    "@noble/curves": "2.4.0",
+    "@noble/hashes": "2.4.0",
+    "esbuild": "0.28.2",
+    "nostr-tools": "2.26.1",
+    "typescript": "5.9.3",
+    "vite": "8.3.8"
+  }
+}

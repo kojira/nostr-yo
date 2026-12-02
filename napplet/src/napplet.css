@@ -1,0 +1,3 @@
+/* napplet-only tweaks on top of the Web stylesheet (no external fonts/images) */
+.foot { text-align: center; margin-top: 18px; }
+.bar { position: static; }

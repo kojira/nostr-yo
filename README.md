@@ -8,6 +8,8 @@ Send a single "Yo!" to any npub over Nostr. That's it.
 - Signing only via a **NIP-07** browser extension (nos2x, Alby, nostr-keyx …).
   This site never asks for, stores, or handles a secret key.
 - Relays are talked to directly from your browser over WebSocket.
+- A separate **napplet** (NIP-5D) variant reusing the same protocol core lives in
+  [`napplet/`](napplet/README.md) (alpha, not published). The Web app is unaffected.
 
 ## Screen & login (e2273, 2026-11-27)
 
